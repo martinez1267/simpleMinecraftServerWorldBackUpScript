@@ -1,0 +1,46 @@
+from datetime import datetime
+import shutil
+import datetime
+import os
+
+WORLD_FOLDER = "/home/emptyuser/Documents/newSecuredFolder/minecraft-server/world"
+BACKUP_FOLDER = "/home/emptyuser/Documents/newSecuredFolder/backUpTwo"
+KEEP_HOW_MANY = 10
+
+os.makedirs(BACKUP_FOLDER, exist_ok=True)
+
+current_time = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+
+backup_name = f"world_backup_{current_time}"
+backup_path = os.path.join(BACKUP_FOLDER, backup_name)
+
+print("Creating the back up " + backup_name + backup_path)
+
+shutil.make_archive(backup_path, 'zip', WORLD_FOLDER)
+
+print(f"Backup created: {backup_name}.zip")
+
+all_backups = [] 
+for filename in os.listdir(BACKUP_FOLDER): 
+    if filename.startswith("world_backup_") and filename.endswith(".zip"):
+        filepath = os.path.join(BACKUP_FOLDER, filename)
+        created = os.path.getmtime(filepath)
+        all_backups.append((created, filepath))
+
+
+
+
+all_backups.sort()
+
+
+if len(all_backups) > KEEP_HOW_MANY:
+    how_many_to_delete = len(all_backups) - KEEP_HOW_MANY
+    print(f" Deleting {how_many_to_delete} old backups ")
+
+    for i in range(how_many_to_delete):
+        old_file = all_backups[i][1]
+        os.remove(old_file)
+        print(" file deleted")
+
+
+print(" Done mf")
